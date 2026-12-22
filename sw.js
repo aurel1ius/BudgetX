@@ -1,5 +1,5 @@
 // Goblin service worker: cache the app so it opens offline, refresh it in the background.
-const CACHE = 'pocket-ledger-v62';
+const CACHE = 'pocket-ledger-v63';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -32,6 +32,11 @@ self.addEventListener('fetch', e => {
   }));
 });
 
+self.addEventListener('push', e => {
+  let d = {};
+  try { const j = e.data.json(); d = j.data || j.notification || j; } catch (err) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Goblin', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'goblin-due' }));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
